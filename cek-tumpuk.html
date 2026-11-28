@@ -1542,6 +1542,79 @@ body{
 </div>
 
 
+
+<!-- =================================================
+     FILTER BULAN & TUMPUK TERSEDIA - HALAMAN AWAL
+================================================= -->
+<div class="result-card" style="margin-top:13px;">
+    <div class="section-title-main" style="margin-bottom:9px;">
+        FILTER BULAN
+    </div>
+    <select
+        id="bulanSisaAwal"
+        onchange="
+            bulanSisaAktif = this.value;
+            document.getElementById('bulanSisa').value = this.value;
+            ambilDaftarTumpukTersedia();
+        "
+        style="
+            width:100%;
+            padding:10px;
+            border-radius:8px;
+            border:1px solid #ccc;
+            font-size:15px;
+            background:white;
+        "
+    >
+        <option value="JANUARI">JANUARI</option>
+        <option value="FEBRUARI">FEBRUARI</option>
+        <option value="MARET">MARET</option>
+        <option value="APRIL">APRIL</option>
+        <option value="MEI">MEI</option>
+        <option value="JUNI">JUNI</option>
+        <option value="JULI">JULI</option>
+        <option value="AGUSTUS">AGUSTUS</option>
+        <option value="SEPTEMBER">SEPTEMBER</option>
+        <option value="OKTOBER">OKTOBER</option>
+        <option value="NOVEMBER">NOVEMBER</option>
+        <option value="DESEMBER">DESEMBER</option>
+    </select>
+
+    <div
+        style="
+            margin-top:12px;
+            border:1px solid #ddd;
+            border-radius:8px;
+            overflow:hidden;
+        "
+    >
+        <div
+            style="
+                padding:11px 12px;
+                background:#f8fafc;
+                font-size:13px;
+                font-weight:700;
+                color:#334155;
+            "
+        >
+            DAFTAR TUMPUK TERSEDIA
+            <span id="jumlahRiwayatHabisAwal">(0)</span>
+        </div>
+        <div
+            id="daftarRiwayatTumpukAwal"
+            style="
+                padding:10px;
+                background:#fff;
+                font-size:13px;
+                color:#64748b;
+                text-align:center;
+            "
+        >
+            Memuat daftar tumpuk tersedia...
+        </div>
+    </div>
+</div>
+
 <!-- =================================================
      LOADING
 ================================================= -->
@@ -1593,7 +1666,12 @@ body{
 >
     <select
         id="bulanSisa"
-       onchange="bulanSisaAktif = this.value; ambilDataTumpuk(true); ambilDaftarTumpukTersedia()"
+       onchange="
+            bulanSisaAktif = this.value;
+            document.getElementById('bulanSisaAwal').value = this.value;
+            ambilDataTumpuk(true);
+            ambilDaftarTumpukTersedia();
+        "
         style="
             width:100%;
             padding:10px;
@@ -1897,6 +1975,7 @@ let bulanSisaAktif = [
     "SEPTEMBER", "OKTOBER", "NOVEMBER", "DESEMBER"
 ][new Date().getMonth()];
 document.getElementById("bulanSisa").value = bulanSisaAktif;
+document.getElementById("bulanSisaAwal").value = bulanSisaAktif;
    
 /* =====================================================
    LOAD
@@ -6244,109 +6323,88 @@ function toggleRiwayatTumpuk(){
 
 function ambilDaftarTumpukTersedia() {
 
-    const daftar = document.getElementById(
-        "daftarRiwayatTumpuk"
-    );
+    const daftarEls = [
+        document.getElementById("daftarRiwayatTumpuk"),
+        document.getElementById("daftarRiwayatTumpukAwal")
+    ].filter(Boolean);
 
-    const jumlah = document.getElementById(
-        "jumlahRiwayatHabis"
-    );
+    const jumlahEls = [
+        document.getElementById("jumlahRiwayatHabis"),
+        document.getElementById("jumlahRiwayatHabisAwal")
+    ].filter(Boolean);
 
-    const bulanEl = document.getElementById("bulanSisa");
-
+    const bulanEl = document.getElementById("bulanSisaAwal") ||
+                    document.getElementById("bulanSisa");
     const bulan = bulanEl ? bulanEl.value : "";
 
-    jumlah.textContent = "(...)";
-    daftar.textContent = "Memuat daftar tumpuk tersedia...";
+    jumlahEls.forEach(el => el.textContent = "(...)");
+    daftarEls.forEach(el => el.textContent = "Memuat daftar tumpuk tersedia...");
 
-    const callbackName =
-        "callbackTumpukTersedia_" + Date.now();
-
+    const callbackName = "callbackTumpukTersedia_" + Date.now();
     const script = document.createElement("script");
     let selesai = false;
 
     const timeoutId = setTimeout(function() {
-
         if (selesai) return;
-
         selesai = true;
         cleanupJSONP(callbackName, script);
-
-        jumlah.textContent = "(0)";
-        daftar.textContent =
-            "Daftar gagal dimuat. Coba muat ulang.";
-
+        jumlahEls.forEach(el => el.textContent = "(0)");
+        daftarEls.forEach(el =>
+            el.textContent = "Daftar gagal dimuat. Coba muat ulang."
+        );
     }, 30000);
 
     window[callbackName] = function(response) {
-
         if (selesai) return;
-
         selesai = true;
         clearTimeout(timeoutId);
 
         try {
-
-            const berhasil =
-                response &&
-                (
-                    response.ok === "success" ||
-                    response.ok === true ||
-                    response.status === "success" ||
-                    response.success === true
-                );
+            const berhasil = response && (
+                response.ok === "success" ||
+                response.ok === true ||
+                response.status === "success" ||
+                response.success === true
+            );
 
             if (!berhasil || !Array.isArray(response.data)) {
-
-                jumlah.textContent = "(0)";
-                daftar.textContent =
-                    "Data tumpuk tersedia gagal dibaca.";
-
+                jumlahEls.forEach(el => el.textContent = "(0)");
+                daftarEls.forEach(el =>
+                    el.textContent = "Data tumpuk tersedia gagal dibaca."
+                );
                 return;
             }
 
             const data = response.data;
+            jumlahEls.forEach(el => el.textContent = "(" + data.length + ")");
 
-            jumlah.textContent = "(" + data.length + ")";
-            daftar.innerHTML = "";
+            daftarEls.forEach(function(daftar) {
+                daftar.innerHTML = "";
 
-            if (data.length === 0) {
+                if (data.length === 0) {
+                    daftar.textContent =
+                        "Tidak ada tumpuk yang masih tersedia pada bulan " +
+                        bulan + ".";
+                    return;
+                }
 
-                daftar.textContent =
-                    "Tidak ada tumpuk yang masih tersedia pada bulan " +
-                    bulan + ".";
-
-                return;
-            }
-
-            data.forEach(function(item) {
-
-                const baris = document.createElement("div");
-
-                baris.style.cssText =
-                    "padding:9px 8px;" +
-                    "border-bottom:1px solid #eee;" +
-                    "color:#334155;";
-
-                baris.textContent =
-                    (item.tpk
-                        ? "TPK " + item.tpk + " — "
-                        : "") +
-                    "TUMPUK " + item.tumpuk +
-                    " — " +
-                    (item.jumlahBatang || 0) +
-                    " BATANG";
-
-                daftar.appendChild(baris);
-
+                data.forEach(function(item) {
+                    const baris = document.createElement("div");
+                    baris.style.cssText =
+                        "padding:9px 8px;" +
+                        "border-bottom:1px solid #eee;" +
+                        "color:#334155;";
+                    baris.textContent =
+                        (item.tpk ? "TPK " + item.tpk + " — " : "") +
+                        "TUMPUK " + item.tumpuk + " — " +
+                        (item.jumlahBatang || 0) + " BATANG";
+                    daftar.appendChild(baris);
+                });
             });
 
         } finally {
-
             cleanupJSONP(callbackName, script);
-
         }
-
     };
 
     script.src =
@@ -6357,25 +6415,19 @@ function ambilDaftarTumpukTersedia() {
         "&_=" + Date.now();
 
     script.onerror = function() {
-
         if (selesai) return;
-
         selesai = true;
         clearTimeout(timeoutId);
-
         cleanupJSONP(callbackName, script);
-
-        jumlah.textContent = "(0)";
-        daftar.textContent =
-            "Gagal menghubungi backend daftar tumpuk tersedia.";
-
+        jumlahEls.forEach(el => el.textContent = "(0)");
+        daftarEls.forEach(el =>
+            el.textContent = "Gagal menghubungi backend daftar tumpuk tersedia."
+        );
     };
 
     script.async = true;
     document.body.appendChild(script);
-
 }
-
 
 function downloadExcelSisa() {
   const data = Array.isArray(currentRegisters) ? currentRegisters : [];
