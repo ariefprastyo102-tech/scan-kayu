@@ -1502,6 +1502,10 @@ body{
         📷 BUKA KAMERA
     </button>
 
+    <div id="loading">
+        MEMUAT DATA...
+    </div>
+
 
     <!-- =================================================
          CAMERA
@@ -1588,20 +1592,33 @@ body{
             overflow:hidden;
         "
     >
-        <div
+        <button
+            type="button"
+            onclick="toggleDaftarTumpukAwal()"
             style="
+                display:flex;
+                align-items:center;
+                justify-content:space-between;
+                width:100%;
                 padding:11px 12px;
+                border:0;
                 background:#f8fafc;
                 font-size:13px;
                 font-weight:700;
                 color:#334155;
+                text-align:left;
+                cursor:pointer;
             "
         >
-            DAFTAR TUMPUK TERSEDIA
-            <span id="jumlahRiwayatHabisAwal">(0)</span>
-        </div>
+            <span>
+                DAFTAR TUMPUK TERSEDIA
+                <span id="jumlahRiwayatHabisAwal">(0)</span>
+            </span>
+            <span id="ikonDaftarTumpukAwal">−</span>
+        </button>
         <div
             id="daftarRiwayatTumpukAwal"
+            
             style="
                 padding:10px;
                 background:#fff;
@@ -1614,15 +1631,6 @@ body{
         </div>
     </div>
 </div>
-
-<!-- =================================================
-     LOADING
-================================================= -->
-
-<div id="loading">
-    MEMUAT DATA...
-</div>
-
 
 <!-- =================================================
      ERROR
@@ -6325,6 +6333,14 @@ function toggleRiwayatTumpuk(){
     isi.style.display = terbuka ? "none" : "block";
     ikon.textContent = terbuka ? "＋" : "−";
 
+}
+
+function toggleDaftarTumpukAwal() {
+    const daftar = document.getElementById("daftarRiwayatTumpukAwal");
+    const ikon = document.getElementById("ikonDaftarTumpukAwal");
+    const ditutup = daftar.style.display === "none";
+    daftar.style.display = ditutup ? "block" : "none";
+    ikon.textContent = ditutup ? "−" : "+";
 }
 
 function ambilDaftarTumpukTersedia() {
