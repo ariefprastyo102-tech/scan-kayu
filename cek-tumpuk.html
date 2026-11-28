@@ -1546,7 +1546,7 @@ body{
 <!-- =================================================
      FILTER BULAN & TUMPUK TERSEDIA - HALAMAN AWAL
 ================================================= -->
-<div class="result-card" style="margin-top:13px;">
+<div id="panelTumpukAwal" class="result-card" style="margin-top:13px;">
     <div class="section-title-main" style="margin-bottom:9px;">
         FILTER BULAN
     </div>
@@ -3831,6 +3831,9 @@ infoSisaBulan.innerHTML +=
         .classList
         .add("show");
 
+    // Sembunyikan panel halaman awal saat hasil search/scan ditampilkan.
+    document.getElementById("panelTumpukAwal").style.display = "none";
+
 
     document
         .getElementById("tumpukTitle")
@@ -5928,6 +5931,9 @@ function kembaliScan(){
         .getElementById("result")
         .classList
         .remove("show");
+
+    // Tampilkan kembali panel awal setelah kembali dari hasil.
+    document.getElementById("panelTumpukAwal").style.display = "";
 
 
     document
