@@ -6343,6 +6343,7 @@ function toggleDaftarTumpukAwal() {
     ikon.textContent = ditutup ? "−" : "+";
 }
 
+
 function ambilDaftarTumpukTersedia() {
 
     const daftarEls = [
@@ -6411,15 +6412,35 @@ function ambilDaftarTumpukTersedia() {
                 }
 
                 data.forEach(function(item) {
+
                     const baris = document.createElement("div");
+
+                    let warna = "#334155";
+                    let latar = "#FFFFFF";
+                    let teksJumlah = (item.jumlahBatang || 0) + " BATANG";
+
+                    if (item.kondisi === "BERKURANG") {
+                        warna = "#b91c1c";
+                        latar = "#fef2f2";
+
+                    } else if (item.kondisi === "HABIS") {
+                        warna = "#64748b";
+                        latar = "#e2e8f0";
+                        teksJumlah = "HABIS";
+                    }
+
                     baris.style.cssText =
                         "padding:9px 8px;" +
                         "border-bottom:1px solid #eee;" +
-                        "color:#334155;";
+                        "color:" + warna + ";" +
+                        "background:" + latar + ";" +
+                        "font-weight:600;";
+
                     baris.textContent =
                         (item.tpk ? "TPK " + item.tpk + " — " : "") +
                         "TUMPUK " + item.tumpuk + " — " +
-                        (item.jumlahBatang || 0) + " BATANG";
+                        teksJumlah;
+
                     daftar.appendChild(baris);
                 });
             });
