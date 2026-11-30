@@ -1992,7 +1992,12 @@ document.getElementById("bulanSisaAwal").value = bulanSisaAktif;
 document.addEventListener(
     "DOMContentLoaded",
     function(){
-       ambilDaftarTumpukTersedia();
+
+        aturBulanAktifPHH(function(){
+
+            ambilDaftarTumpukTersedia();
+
+        });
 
         const params =
             new URLSearchParams(
@@ -2039,8 +2044,8 @@ document.addEventListener(
 
 
             document
-    .getElementById("scanStatus")
-    .textContent = "";
+                .getElementById("scanStatus")
+                .textContent = "";
 
 
             ambilDataTumpuk();
@@ -2075,7 +2080,6 @@ document.addEventListener(
 
     }
 );
-
 
 /* =====================================================
    TOGGLE KAMERA
