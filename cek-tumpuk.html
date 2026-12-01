@@ -6877,17 +6877,13 @@ function cetakSisa() {
     return Number(s) || 0;
   }
 
-  function formatTanggal(v) {
-    if (!v) return "-";
+  
+function formatTanggal(v) {
+  if (!v) return "-";
 
-    if (v instanceof Date && !isNaN(v.getTime())) {
-      return [
-        String(v.getDate()).padStart(2, "0"),
-        String(v.getMonth() + 1).padStart(2, "0"),
-        v.getFullYear()
-      ].join("-");
-    }
+  let tanggal = v instanceof Date ? v : null;
 
+  if (!tanggal) {
     const s = String(v).trim();
 
     const cocok = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
@@ -6896,8 +6892,23 @@ function cetakSisa() {
       return `${cocok[1].padStart(2, "0")}-${cocok[2].padStart(2, "0")}-${cocok[3]}`;
     }
 
-    return s;
+    if (/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s/.test(s)) {
+      const parsed = new Date(s);
+
+      if (!isNaN(parsed.getTime())) {
+        tanggal = parsed;
+      }
+    }
+
+    if (!tanggal) return s;
   }
+
+  return [
+    String(tanggal.getDate()).padStart(2, "0"),
+    String(tanggal.getMonth() + 1).padStart(2, "0"),
+    tanggal.getFullYear()
+  ].join("-");
+}
 
   function formatVolume(v) {
     return angka(v).toLocaleString("id-ID", {
