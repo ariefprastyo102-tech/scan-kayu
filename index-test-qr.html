@@ -3028,8 +3028,20 @@ if (!kode)
         );
 
 
-    kameraAktif =
-      true;
+   kameraAktif=true;
+
+const track = video.srcObject.getVideoTracks()[0];
+const setting = track.getSettings();
+const kemampuan = track.getCapabilities();
+
+alert(
+  "RESOLUSI: " + setting.width + " x " + setting.height +
+  "\nFOKUS: " + (setting.focusMode || "Tidak diketahui") +
+  "\nZOOM: " + (kemampuan.zoom
+    ? kemampuan.zoom.min + " - " + kemampuan.zoom.max
+    : "Tidak didukung") +
+  "\nKAMERA: " + (setting.deviceId || "Tidak diketahui")
+);
 
 
     tombol.innerHTML =
