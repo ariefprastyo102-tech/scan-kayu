@@ -764,6 +764,8 @@ button:hover{
 
             <button class="btn-all" onclick="cetakDaftarBlok()">CETAK BLOK A–E F4</button>
 
+            <button class="btn-all" onclick="cetakLabelBelumMasuk()">CETAK LABEL BELUM MASUK NOVEMBER</button>
+
         </div>
 
 
@@ -1810,6 +1812,127 @@ html, body { margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; }
 <div class="sheet"><div class="frame"><div class="content"><div class="heading">BLOK</div><div class="rule"></div><div class="letter">E</div></div></div></div>
 <script>window.onload = () => { window.print(); window.onafterprint = () => window.close(); };<\/script></body></html>`);
     jendela.document.close();
+}
+
+/* =====================================================
+   CETAK LABEL BELUM MASUK PERSEDIAAN NOVEMBER
+   4 LABEL F4 LANDSCAPE, UKURAN SAMA DENGAN LABEL TUMPUK
+===================================================== */
+
+function cetakLabelBelumMasuk(){
+    const w = window.open("", "_blank");
+    if(!w){
+        alert("Izinkan pop-up untuk mencetak label.");
+        return;
+    }
+
+    const labels = Array.from({length:4}, () => `
+        <div class="print-label">
+            <div class="main-text">
+                <div>BELUM MASUK</div>
+                <div class="persediaan">PERSEDIAAN</div>
+                <div class="periode">PERIODE NOVEMBER</div>
+            </div>
+            <div class="bottom-text">PASOKAN DESEMBER</div>
+        </div>
+    `).join("");
+
+    w.document.open();
+    w.document.write(`<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>LABEL BELUM MASUK PERSEDIAAN NOVEMBER</title>
+<style>
+@page { size: F4 landscape; margin: 0; }
+* { box-sizing: border-box; }
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 330.2mm;
+    height: 215.9mm;
+    font-family: Arial, Helvetica, sans-serif;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+.print-page {
+    width: 326.898mm;
+    height: 213mm;
+    margin: 2mm 0 0 0;
+    display: grid;
+    grid-template-columns: 162.449mm 162.449mm;
+    grid-template-rows: 105.5mm 105.5mm;
+    column-gap: 2mm;
+    row-gap: 2mm;
+    overflow: hidden;
+    transform: translateX(3mm);
+    break-after: page;
+    page-break-after: always;
+}
+.print-page:last-child {
+    break-after: auto;
+    page-break-after: auto;
+}
+.print-label {
+    width: 162.449mm;
+    height: 105.5mm;
+    background: #ffeb00;
+    border: 1mm solid #000;
+    padding: 3mm 4mm;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    text-align: center;
+    overflow: hidden;
+}
+.main-text {
+    width: 100%;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    font-weight: 1000;
+    line-height: .98;
+    white-space: nowrap;
+}
+.main-text > div:first-child { font-size: 17mm; }
+.main-text .persediaan { font-size: 20mm; }
+.main-text .periode { font-size: 15mm; margin-top: 1mm; }
+.bottom-text {
+    width: 100%;
+    min-height: 19mm;
+    padding: 2mm 1mm;
+    background: #000;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13mm;
+    line-height: 1;
+    font-weight: 1000;
+    white-space: nowrap;
+}
+@media screen {
+    body { background: #ddd; }
+    .print-page { margin-bottom: 5mm; }
+}
+</style>
+</head>
+<body>
+<div class="print-page">${labels}</div>
+<script>
+window.onload = () => {
+    setTimeout(() => {
+        window.print();
+        window.onafterprint = () => window.close();
+    }, 300);
+};
+<\/script>
+</body>
+</html>`);
+    w.document.close();
 }
 
 /* =====================================================
